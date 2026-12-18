@@ -1,11 +1,13 @@
 {
   "name": "orbitpay-agent-wallet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Budget-guarded micropayments for AI agents on Stellar testnet",
   "scripts": {
     "demo": "node scripts/demo.mjs",
     "test": "node --test test/*.test.mjs",
-    "serve": "node scripts/serve.mjs"
+    "serve": "node scripts/serve.mjs",
+    "deploy-contract": "node scripts/deploy-contract.mjs",
+    "x402-demo": "node scripts/x402-demo.mjs"
   },
   "keywords": [],
   "author": "",

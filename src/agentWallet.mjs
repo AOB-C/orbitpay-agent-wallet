@@ -9,10 +9,11 @@ export class AgentWallet {
    * assets: { USDC: { issuer } } — issued-asset issuers the wallet may pay in.
    * XLM (native) needs no issuer.
    */
-  constructor({ keypair, policy, assets = {} }) {
+  constructor({ keypair, policy, assets = {}, onchainPolicy = null }) {
     this.keypair = keypair;
     this.policy = policy;
     this.assets = assets;
+    this.onchainPolicy = onchainPolicy; // Soroban policy contract (source of truth when set)
   }
 
   get address() {
@@ -44,6 +45,11 @@ export class AgentWallet {
   async payForTask({ to, amount, amountXlm, asset = 'XLM', taskId, service }) {
     const amt = amount ?? amountXlm;
     checkPayment(this.policy, { to, amount: amt, asset, taskId });
+    // On-chain enforcement: caps/allowlist/spend recorded in the Soroban
+    // contract before signing; a blocked authorize means nothing is paid.
+    const onchain = this.onchainPolicy
+      ? await this.onchainPolicy.authorize({ to, amount: amt, asset, taskId })
+      : null;
     const issuer = this.assets[asset]?.issuer ?? null;
     if (asset !== 'XLM' && !issuer) throw new Error(`no issuer configured for ${asset}`);
     const { hash, ledger, memo } = await sendMicropayment({
@@ -51,7 +57,7 @@ export class AgentWallet {
     });
     const entry = recordPayment(this.policy, { to, amount: amt, asset, taskId, txHash: hash });
     return {
-      ...entry, service, ledger, memo,
+      ...entry, service, ledger, memo, onchainAuthorizeTx: onchain?.hash ?? null,
       remainingToday: remainingToday(this.policy, asset),
       remainingTodayXlm: this.policy.caps.XLM ? remainingToday(this.policy, 'XLM') : undefined,
     };

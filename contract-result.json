@@ -1,0 +1,59 @@
+{
+  "network": "stellar-testnet",
+  "contractId": "CDU22T6RV35QSZ2CWRMHFG4MQOZZQFF3TGIAYU434SWFQGDWX5E7J5YJ",
+  "wasmHash": "c27831f177d8da24c379d11e4b11e2e6e9d2e1c4f5ab7bc45fa2ffd7fb063ff8",
+  "uploadTx": "c2a1559b99d546aafbfbdf093c36272932fe721c10a10db613cee05d57b84adc",
+  "createTx": "f6f94e3c1acd3c1fb048dc1a3a1add7c9b7f949bf6e26b0631535db5309c10b1",
+  "admin": "GCW64GC2O2GZ65K7JT52B42NDYDX4URDJ5AJ5IUFF53RZZLE4N5AQ6VV",
+  "agent": "GDNC3GHKCRUIOLACW7OK2B7NIKACVEYULVDEA7HFMEZTDMLFBFDOHKIG",
+  "provider": "GDGN6WV6FH5CSHIB3HAA3NETTVSOXMZDG7RSZ6FC6UGVWE3WY6XZEIFU",
+  "caps": {
+    "XLM": {
+      "daily": 1,
+      "perCall": 0.4
+    },
+    "USDC": {
+      "daily": 1,
+      "perCall": 0.5
+    }
+  },
+  "attempts": [
+    {
+      "label": "authorize 0.25 XLM",
+      "ok": true,
+      "hash": "87c3f78e21eb22a268563749c5d5d904b70840015c62db700e8bb4732d91d9d1",
+      "remainingToday": 0.75
+    },
+    {
+      "label": "authorize rogue (block)",
+      "ok": false,
+      "code": "NOT_ALLOWLISTED"
+    },
+    {
+      "label": "authorize 0.9 XLM (block)",
+      "ok": false,
+      "code": "PER_CALL_CAP"
+    },
+    {
+      "label": "authorize 0.4 XLM",
+      "ok": true,
+      "hash": "7a4ff7b9e2ae729b35bcc3ac2d23108f0a222231fbfc1ce62ebf01e7f10cb7e8",
+      "remainingToday": 0.35
+    },
+    {
+      "label": "authorize 0.4 XLM over daily (block)",
+      "ok": false,
+      "code": "DAILY_CAP"
+    },
+    {
+      "label": "payForTask 0.25 XLM (on-chain authorized)",
+      "ok": true,
+      "txHash": "939cebb17da04ee3ab6871e6e56c74dd6c9d1554498384d392fb6dd3aaf5ed82",
+      "onchainAuthorizeTx": "66b53e0bdb98e5e0d6afe0b992d62951812897861b8d59f3f39a7d17453f21b2",
+      "url": "https://stellar.expert/explorer/testnet/tx/939cebb17da04ee3ab6871e6e56c74dd6c9d1554498384d392fb6dd3aaf5ed82"
+    }
+  ],
+  "spentXlm": 0.9,
+  "remainingXlm": 0.1,
+  "generatedAt": "2026-12-18T05:33:06.536Z"
+}

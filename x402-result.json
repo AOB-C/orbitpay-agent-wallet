@@ -1,0 +1,31 @@
+{
+  "network": "stellar-testnet",
+  "agent": "GAM3L5WJLU7I5PCTUUOPBU6REP2TY5FCYOQDP7YTAMYYDEDGOOZEZYYV",
+  "provider": "GCBSRUMTL57N6YBC7LNAAGYCTTYV3HEPQ4D65D7KPQQGA2YQDEQSCSXH",
+  "results": [
+    {
+      "label": "unpaid quote",
+      "status": 402
+    },
+    {
+      "label": "paid /data",
+      "status": 200,
+      "txHash": "a701ba408ef6e05a1388b26e25fb268e2216036d8c9d4059a03c8e193bfa1d0f",
+      "body": {
+        "data": "stellar-xlm-usd snapshot",
+        "price": 0.42
+      }
+    },
+    {
+      "label": "over-cap /pricey",
+      "ok": false,
+      "code": "PER_CALL_CAP"
+    },
+    {
+      "label": "rogue api",
+      "ok": false,
+      "code": "NOT_ALLOWLISTED"
+    }
+  ],
+  "generatedAt": "2026-12-18T05:25:20.214Z"
+}
