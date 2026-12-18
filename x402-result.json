@@ -1,7 +1,7 @@
 {
   "network": "stellar-testnet",
-  "agent": "GAM3L5WJLU7I5PCTUUOPBU6REP2TY5FCYOQDP7YTAMYYDEDGOOZEZYYV",
-  "provider": "GCBSRUMTL57N6YBC7LNAAGYCTTYV3HEPQ4D65D7KPQQGA2YQDEQSCSXH",
+  "agent": "GD4IQXES2YGPSSCP2DPGOVYWY5DXJ34B6DGJO4UHTSNZO6FPNLXCXIWR",
+  "provider": "GBGYWE3G5OQQFZXHWGWFYZ7TASQWV5PQCGGOZVKZXB2PQY243DBDWOKY",
   "results": [
     {
       "label": "unpaid quote",
@@ -10,10 +10,12 @@
     {
       "label": "paid /data",
       "status": 200,
-      "txHash": "a701ba408ef6e05a1388b26e25fb268e2216036d8c9d4059a03c8e193bfa1d0f",
+      "txHash": "b26ca68d49a92e0a6c71d592de2ae9cf5f390e53ae1fa1997c1111c54bf5bec1",
       "body": {
-        "data": "stellar-xlm-usd snapshot",
-        "price": 0.42
+        "data": "XLM/USD live price",
+        "priceUsd": 0.117667,
+        "source": "api.coingecko.com",
+        "fetchedAt": "2026-12-18T06:30:36.149Z"
       }
     },
     {
@@ -27,5 +29,5 @@
       "code": "NOT_ALLOWLISTED"
     }
   ],
-  "generatedAt": "2026-12-18T05:25:20.214Z"
+  "generatedAt": "2026-12-18T06:30:36.156Z"
 }

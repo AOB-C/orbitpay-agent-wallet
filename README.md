@@ -20,19 +20,22 @@ policy between the agent and the key:
   before signing, and the server verifies the Stellar payment on Horizon.
 
 Built for **Stellar Hacks: Full Orbit** (Dec 2026). Runs on Stellar testnet.
-Demo video: `demo-video.mp4` (85s, captioned).
+Demo video (85s, captioned) is attached to the DoraHacks submission; it is
+not stored in this repo — regenerate it anytime with
+`python3 scripts/record-demo.py`.
 
 ## Quick start
 
 ```bash
 npm install
-npm test                  # unit tests: policy engine + x402 (13 tests)
+npm test                  # unit tests: policy engine + x402 (15 tests)
 npm run demo              # end-to-end testnet demo (XLM + USDC)
-npm run x402-demo         # HTTP 402 paid-API demo on testnet
-npm run deploy-contract   # deploy Soroban policy contract + prove enforcement
+npm run x402-demo         # HTTP 402 paid-API demo on testnet (live CoinGecko data)
 npm run serve             # dashboard at http://localhost:8787
-# contract unit test + wasm build (Rust):
-cd contracts/policy && cargo test && cargo build --target wasm32v1-none --release
+# Soroban contract: build the wasm FIRST (deploy-contract reads it), then deploy:
+rustup target add wasm32v1-none
+cd contracts/policy && cargo test && cargo build --target wasm32v1-none --release && cd ../..
+npm run deploy-contract   # deploy Soroban policy contract + prove enforcement
 ```
 
 The demo funds (Friendbot) an agent wallet, two API providers, a rogue
@@ -54,6 +57,21 @@ mints 5 USDC to the agent, then:
 9. Another 0.50 USDC → **blocked: DAILY_CAP** ⛔
 10. Rogue provider in USDC → **blocked: NOT_ALLOWLISTED** ⛔
 11. Single 0.90 USDC call → **blocked: PER_CALL_CAP** ⛔
+
+## Who pays whom: a concrete scenario
+
+A research agent with a **$1/day API budget** buys per-call services instead
+of holding subscriptions: a web-search call at **$0.25**, an image
+generation at **$0.25**, a market-data snapshot at **$0.25** — four calls a
+day, each paid in USDC over x402, no card on file with any provider. The
+operator sets the caps once (daily $1, per-call $0.40, allowlist = the three
+providers); the agent can spend autonomously inside that envelope and
+physically cannot exceed it, even if a prompt injection tells it to "buy
+1000 calls" or pay an attacker's address. Every payment carries its task id
+in the memo, so the operator reconciles spend per task from Horizon alone.
+The x402 demo below is exactly this shape: the paid `/data` endpoint serves
+a **live XLM/USD price fetched from CoinGecko's free API** only after the
+agent's 0.25 XLM payment verifies on Horizon.
 
 ## Architecture
 
@@ -97,17 +115,18 @@ proof header → **200** after the server verifies destination, amount and
 `task:` memo on Horizon (replay of the same tx is rejected). A 0.9 XLM quote
 is refused client-side (`PER_CALL_CAP`) and a non-allowlisted payee is
 refused (`NOT_ALLOWLISTED`) — nothing is signed in either case.
-Verified tx: [`a701ba40…d0f`](https://stellar.expert/explorer/testnet/tx/a701ba408ef6e05a1388b26e25fb268e2216036d8c9d4059a03c8e193bfa1d0f).
+Latest verified run (2026-12-18, live CoinGecko price behind the paywall):
+tx [`b26ca68d…ec1`](https://stellar.expert/explorer/testnet/tx/b26ca68d49a92e0a6c71d592de2ae9cf5f390e53ae1fa1997c1111c54bf5bec1).
 
 ## How it compares
 
-| Approach | Budget caps | Allowlist | Survives host restart/compromise | Agent-friendly errors | Notes |
+| Approach | Budget caps | Allowlist | Survives host restart | Agent-friendly errors | Notes |
 |---|---|---|---|---|---|
 | Raw key in agent | ❌ | ❌ | ❌ | ❌ | One prompt injection drains the wallet |
 | Multisig / co-signer | ⚠️ manual approval | ⚠️ | ✅ | ❌ | Human in the loop kills per-call micropayments |
 | x402 facilitator alone | ❌ (settles, doesn't budget) | ❌ | n/a | ⚠️ | Great payment rail, no spend governance |
 | Smart account / passkey wallet | ⚠️ possible, heavy | ⚠️ | ✅ | ⚠️ | Strong, but big integration surface |
-| **OrbitPay** | ✅ per-asset daily + per-call, on-chain | ✅ on-chain | ✅ Soroban contract is source of truth | ✅ typed `PolicyError` | JS pre-check + on-chain authorize + x402 client/server in one small repo |
+| **OrbitPay** | ✅ per-asset daily + per-call, on-chain | ✅ on-chain | ✅ Soroban contract is source of truth | ✅ typed `PolicyError` | JS pre-check + on-chain authorize + x402 client/server in one small repo; full host compromise still bounded by caps but see limitations |
 
 
 ## Verified testnet transactions
@@ -135,10 +154,18 @@ test-USDC issuer `GAFQN7SV46642JK3AT3BRSYHHMX6ODPCYX7NLE22MO5PDF55KSKAQAOK` (min
 - `scripts/demo.mjs` / `scripts/x402-demo.mjs` / `scripts/deploy-contract.mjs`
 - `scripts/record-demo.py` — records the captioned dashboard demo video
 - `public/index.html` — spend dashboard
-- `test/` — unit tests (13: policy + x402); contract test via `cargo test`
+- `test/` — unit tests (15: policy + x402); contract test via `cargo test`
 
 ## Honest limitations / roadmap
 
+- `authorize` is **not cryptographically bound to the payment transaction**
+  that follows it: the contract records "agent may spend X to provider Y for
+  task Z" (emitted as an event), but a fully compromised host holding the
+  agent key could take that authorization and sign a payment to a different
+  address/amount. Caps still bound total daily loss, and the memo/event
+  trail makes the diversion auditable, but "survives host compromise" would
+  overstate it — closing this needs the token transfer inside the contract
+  (roadmap below).
 - `authorize` records spend before the payment is submitted (reserve
   semantics): if the payment then fails, that day's budget stays consumed —
   fail-closed by design, at the cost of a possible wasted reservation.
@@ -150,7 +177,21 @@ test-USDC issuer `GAFQN7SV46642JK3AT3BRSYHHMX6ODPCYX7NLE22MO5PDF55KSKAQAOK` (min
 - Testnet USDC is self-issued for reproducibility; mainnet would use Circle's
   USDC issuer — a config change, not a code change.
 - Mainnet use needs key custody hardening (the demo generates throwaway keys).
+- The x402 replay guard persists redeemed tx hashes to a local JSON file
+  (`replayStorePath`), so it survives restarts of a single server process;
+  multi-instance deployments need a shared store. Payment verification
+  requires the **exact** quoted amount (x402 `exact` scheme).
+
+## Submission eligibility note
+
+Built for Stellar Hacks: Full Orbit on DoraHacks. The official rules exclude
+residents of Cuba, Iran, North Korea, Syria and Russian-occupied regions of
+Ukraine (among others); China is not on the exclusion list. Entrants must
+also not reside where holding/receiving cryptocurrency is illegal or requires
+a licence — that judgement is the entrant's own. Winners complete Didit
+identity + selfie verification and a W-8BEN within 14 days; prizes settle in
+XLM.
 
 ## License
 
-MIT
+[MIT](LICENSE)

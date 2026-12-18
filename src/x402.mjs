@@ -11,6 +11,7 @@
 //   5. Server verifies the payment on Horizon (destination, amount, asset,
 //      memo `task:<id>`) and serves 200 + `X-PAYMENT-RESPONSE`.
 import { createServer } from 'node:http';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 export const HORIZON = 'https://horizon-testnet.stellar.org';
 
@@ -52,7 +53,7 @@ export async function verifyPaymentOnHorizon({ txHash, payTo, amount, asset = 'X
   if (!opsRes.ok) return { ok: false, reason: `operations fetch HTTP ${opsRes.status}` };
   const ops = (await opsRes.json())._embedded?.records ?? [];
   const pay = ops.find((o) => o.type === 'payment' && o.to === payTo
-    && Number(o.amount) >= Number(amount)
+    && Math.round(Number(o.amount) * 1e7) === Math.round(Number(amount) * 1e7) // scheme 'exact': overpay is not a match
     && (asset === 'XLM' ? o.asset_type === 'native'
       : o.asset_code === asset && (!issuer || o.asset_issuer === issuer)));
   if (!pay) return { ok: false, reason: 'no matching payment operation' };
@@ -63,8 +64,16 @@ export async function verifyPaymentOnHorizon({ txHash, payTo, amount, asset = 'X
  * Paid API server. `routes`: { '/data': {amount, asset, taskId, handler} }
  * `verify` is injectable for tests; defaults to Horizon verification.
  */
-export function createPaidApi({ payTo, routes, verify = verifyPaymentOnHorizon }) {
-  const seenTx = new Set(); // replay guard: one tx buys one call
+export function createPaidApi({ payTo, routes, verify = verifyPaymentOnHorizon, replayStorePath = null }) {
+  // Replay guard: one tx buys one call. With replayStorePath the redeemed
+  // set is persisted to a JSON file so it survives restarts (single-process
+  // file store; multi-instance deployments need a shared DB instead).
+  const seenTx = new Set(replayStorePath && existsSync(replayStorePath)
+    ? JSON.parse(readFileSync(replayStorePath, 'utf8')) : []);
+  const markRedeemed = (txHash) => {
+    seenTx.add(txHash);
+    if (replayStorePath) writeFileSync(replayStorePath, JSON.stringify([...seenTx]));
+  };
   return createServer(async (req, res) => {
     const route = routes[req.url];
     const send = (code, obj, headers = {}) => {
@@ -81,7 +90,7 @@ export function createPaidApi({ payTo, routes, verify = verifyPaymentOnHorizon }
     if (seenTx.has(payload.txHash)) return send(402, { error: 'payment already redeemed' });
     const check = await verify({ txHash: payload.txHash, payTo, ...route });
     if (!check.ok) return send(402, { error: `payment verification failed: ${check.reason}` });
-    seenTx.add(payload.txHash);
+    markRedeemed(payload.txHash);
     const body = await route.handler({ payment: payload, check });
     return send(200, body, {
       'x-payment-response': encodePaymentHeader({ success: true, txHash: payload.txHash, network: 'stellar-testnet' }),

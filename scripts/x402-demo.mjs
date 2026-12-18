@@ -19,8 +19,15 @@ const wallet = new AgentWallet({
 });
 const api = createPaidApi({
   payTo: provider.publicKey(),
+  replayStorePath: new URL('../.x402-redeemed.json', import.meta.url).pathname,
   routes: {
-    '/data': { amount: 0.25, asset: 'XLM', taskId: 'x402-data-1', description: 'market data snapshot', handler: () => ({ data: 'stellar-xlm-usd snapshot', price: 0.42 }) },
+    // Real external data behind the paywall: live XLM/USD from CoinGecko's
+    // free no-key API, fetched only after payment verifies.
+    '/data': { amount: 0.25, asset: 'XLM', taskId: 'x402-data-1', description: 'live XLM/USD price (CoinGecko)', handler: async () => {
+      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=stellar&vs_currencies=usd');
+      const j = await r.json();
+      return { data: 'XLM/USD live price', priceUsd: j.stellar.usd, source: 'api.coingecko.com', fetchedAt: new Date().toISOString() };
+    } },
     '/pricey': { amount: 0.9, asset: 'XLM', taskId: 'x402-pricey', description: 'premium report', handler: () => ({ data: 'premium' }) },
   },
 });

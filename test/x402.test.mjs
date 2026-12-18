@@ -78,3 +78,34 @@ test('Horizon verification checks memo, destination and amount', async () => {
   const bad = await verifyPaymentOnHorizon({ txHash: 'h', payTo: PROVIDER, amount: 0.25, taskId: 'other', fetchImpl });
   assert.equal(bad.ok, false);
 });
+
+test('exact scheme: overpaying the quote does not verify', async () => {
+  const fetchImpl = async (url) => ({
+    ok: true,
+    json: async () => url.endsWith('/operations')
+      ? { _embedded: { records: [{ type: 'payment', to: PROVIDER, amount: '0.3000000', asset_type: 'native', from: 'GAGENT' }] } }
+      : { successful: true, memo: 'task:x1', ledger: 123 },
+  });
+  const over = await verifyPaymentOnHorizon({ txHash: 'h', payTo: PROVIDER, amount: 0.25, taskId: 'x1', fetchImpl });
+  assert.equal(over.ok, false);
+});
+
+test('replay guard persists across server restarts via replayStorePath', async () => {
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const store = join(mkdtempSync(join(tmpdir(), 'orbitpay-')), 'redeemed.json');
+  const mk = () => createPaidApi({
+    payTo: PROVIDER, replayStorePath: store, verify: async () => ({ ok: true }),
+    routes: { '/data': { amount: 0.25, asset: 'XLM', taskId: 'x1', handler: () => ({ answer: 42 }) } },
+  });
+  const pay = async (server) => {
+    const port = await listen(server);
+    try {
+      const policy = createPolicy({ dailyCapXlm: 1.0, perCallCapXlm: 0.4, allowlist: [PROVIDER] });
+      return (await fetchPaid(`http://127.0.0.1:${port}/data`, { wallet: fakeWallet(policy) })).status;
+    } finally { server.close(); }
+  };
+  assert.equal(await pay(mk()), 200); // first redemption
+  assert.equal(await pay(mk()), 402); // same tx after "restart": still redeemed
+});

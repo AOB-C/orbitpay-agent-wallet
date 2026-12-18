@@ -1,3 +1,7 @@
 node_modules/
 .video-tmp/
 contracts/policy/target/
+HERMES_REVIEW.md
+SUBMISSION.md
+.x402-redeemed.json
+demo-video.mp4

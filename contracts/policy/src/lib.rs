@@ -2,9 +2,11 @@
 //!
 //! The JS policy engine is a fast pre-check; this contract is the source of
 //! truth. Caps, the provider allowlist and daily spend live on-chain, so the
-//! budget holds even if the agent host restarts or is compromised: the agent
-//! must obtain an on-chain `authorize` before paying, and `authorize`
-//! atomically checks + records spend. Amounts are stroops (1 XLM = 10^7).
+//! budget survives agent-host restarts and a prompt-injected agent cannot
+//! raise its own caps. Note: `authorize` is not cryptographically bound to
+//! the subsequent payment transaction, so a fully compromised host holding
+//! the agent key could still redirect an authorized amount — see README
+//! limitations. Amounts are stroops (1 XLM = 10^7).
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
@@ -117,7 +119,7 @@ impl OrbitPolicy {
         provider: Address,
         asset: Symbol,
         amount: i128,
-        _task: Symbol,
+        task: Symbol,
     ) -> Result<i128, PolicyError> {
         let agent: Address = env
             .storage()
@@ -146,7 +148,7 @@ impl OrbitPolicy {
             .persistent()
             .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
         env.events()
-            .publish((symbol_short!("authorize"), asset), amount);
+            .publish((symbol_short!("authorize"), asset, task), amount);
         Ok(cap.daily - spent - amount)
     }
 }
