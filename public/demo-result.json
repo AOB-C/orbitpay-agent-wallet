@@ -1,0 +1,160 @@
+{
+  "network": "stellar-testnet",
+  "agent": "GAWA4FKR6LVH5PQKJU3EJMAYZ6HVSNV34JPF3D5LR5ZVMXXLXXBH6F5Q",
+  "agentExplorer": "https://stellar.expert/explorer/testnet/account/GAWA4FKR6LVH5PQKJU3EJMAYZ6HVSNV34JPF3D5LR5ZVMXXLXXBH6F5Q",
+  "providers": {
+    "searchApi": "GCY2KHS2WVDRVWR6ZH6CAAKCHRGWFCKKERIAFRME6K3QPV6L3POW4DT4",
+    "imageApi": "GBWF2VQGGVNI6THS3DX6CKIB2YXMCMJ2FFUHE5A7LRTKJ7WOYKQGKHUF"
+  },
+  "usdcIssuer": "GAFQN7SV46642JK3AT3BRSYHHMX6ODPCYX7NLE22MO5PDF55KSKAQAOK",
+  "usdcMintTx": "d58a1c7af5556976c51f9d6f6a9f7046be96fe2e7448452350c2f68d9a863b5d",
+  "policy": {
+    "dailyCapXlm": 1,
+    "perCallCapXlm": 0.4,
+    "caps": {
+      "XLM": {
+        "dailyCap": 1,
+        "perCallCap": 0.4
+      },
+      "USDC": {
+        "dailyCap": 1,
+        "perCallCap": 0.5
+      }
+    }
+  },
+  "spentToday": {
+    "XLM": 0.9,
+    "USDC": 0.6
+  },
+  "spentTodayXlm": 0.9,
+  "remainingTodayXlm": 0.1,
+  "attempts": [
+    {
+      "label": "web search for task research-1",
+      "ok": true,
+      "to": "GCY2KHS2WVDRVWR6ZH6CAAKCHRGWFCKKERIAFRME6K3QPV6L3POW4DT4",
+      "amount": 0.25,
+      "asset": "XLM",
+      "taskId": "research-1",
+      "txHash": "4bb9c4903a14bce7a6c142ca0611b5a0ccbf965f923056ca890f95a664c455fd",
+      "at": "2026-12-18T05:08:39.971Z",
+      "amountXlm": 0.25,
+      "service": "search-api",
+      "ledger": 6309373,
+      "memo": "task:research-1",
+      "remainingToday": 0.75,
+      "remainingTodayXlm": 0.75
+    },
+    {
+      "label": "image generation for task cover-1",
+      "ok": true,
+      "to": "GBWF2VQGGVNI6THS3DX6CKIB2YXMCMJ2FFUHE5A7LRTKJ7WOYKQGKHUF",
+      "amount": 0.4,
+      "asset": "XLM",
+      "taskId": "cover-1",
+      "txHash": "85893be270536eb172d226043614b516736b39b88313094ab8307b87eecc3f64",
+      "at": "2026-12-18T05:08:45.237Z",
+      "amountXlm": 0.4,
+      "service": "image-api",
+      "ledger": 6309374,
+      "memo": "task:cover-1",
+      "remainingToday": 0.35,
+      "remainingTodayXlm": 0.35
+    },
+    {
+      "label": "second search for task research-2",
+      "ok": true,
+      "to": "GCY2KHS2WVDRVWR6ZH6CAAKCHRGWFCKKERIAFRME6K3QPV6L3POW4DT4",
+      "amount": 0.25,
+      "asset": "XLM",
+      "taskId": "research-2",
+      "txHash": "b5d9571b4aeb7f298950efee2d9c5ae68a592b4f3826bde2ae3ce8819e4b6548",
+      "at": "2026-12-18T05:08:50.236Z",
+      "amountXlm": 0.25,
+      "service": "search-api",
+      "ledger": 6309375,
+      "memo": "task:research-2",
+      "remainingToday": 0.1,
+      "remainingTodayXlm": 0.1
+    },
+    {
+      "label": "over-budget search (should block)",
+      "ok": false,
+      "asset": "XLM",
+      "amount": 0.25,
+      "code": "DAILY_CAP",
+      "message": "daily cap 1 XLM would be exceeded (spent 0.9, requested 0.25)"
+    },
+    {
+      "label": "rogue provider (should block)",
+      "ok": false,
+      "asset": "XLM",
+      "amount": 0.01,
+      "code": "NOT_ALLOWLISTED",
+      "message": "provider GB7RUHFDKSIJIVWLGR36V5GKCJPABQWLOKJFRFWN2H5QIGVVLBOTGJ7R is not on the allowlist"
+    },
+    {
+      "label": "oversized single call (should block)",
+      "ok": false,
+      "asset": "XLM",
+      "amount": 0.9,
+      "code": "PER_CALL_CAP",
+      "message": "0.9 XLM exceeds per-call cap 0.4 XLM"
+    },
+    {
+      "label": "USDC data lookup for task data-1",
+      "ok": true,
+      "to": "GCY2KHS2WVDRVWR6ZH6CAAKCHRGWFCKKERIAFRME6K3QPV6L3POW4DT4",
+      "amount": 0.3,
+      "asset": "USDC",
+      "taskId": "data-1",
+      "txHash": "406bc79c9ddd37ff9dcbe454f12b9462d396bad71c950894281a0d16c5ab2b8e",
+      "at": "2026-12-18T05:08:55.236Z",
+      "service": "search-api",
+      "ledger": 6309376,
+      "memo": "task:data-1",
+      "remainingToday": 0.7,
+      "remainingTodayXlm": 0.1
+    },
+    {
+      "label": "USDC image generation for task cover-usdc",
+      "ok": true,
+      "to": "GBWF2VQGGVNI6THS3DX6CKIB2YXMCMJ2FFUHE5A7LRTKJ7WOYKQGKHUF",
+      "amount": 0.3,
+      "asset": "USDC",
+      "taskId": "cover-usdc",
+      "txHash": "5883f9a53997ae651119a21d6d7a80e931d8c6bb91b7d24abe920246d1a714bd",
+      "at": "2026-12-18T05:09:00.012Z",
+      "service": "image-api",
+      "ledger": 6309377,
+      "memo": "task:cover-usdc",
+      "remainingToday": 0.4,
+      "remainingTodayXlm": 0.1
+    },
+    {
+      "label": "USDC over daily cap (should block)",
+      "ok": false,
+      "asset": "USDC",
+      "amount": 0.5,
+      "code": "DAILY_CAP",
+      "message": "daily cap 1 USDC would be exceeded (spent 0.6, requested 0.5)"
+    },
+    {
+      "label": "USDC rogue provider (should block)",
+      "ok": false,
+      "asset": "USDC",
+      "amount": 0.1,
+      "code": "NOT_ALLOWLISTED",
+      "message": "provider GB7RUHFDKSIJIVWLGR36V5GKCJPABQWLOKJFRFWN2H5QIGVVLBOTGJ7R is not on the allowlist"
+    },
+    {
+      "label": "USDC oversized single call (should block)",
+      "ok": false,
+      "asset": "USDC",
+      "amount": 0.9,
+      "code": "PER_CALL_CAP",
+      "message": "0.9 USDC exceeds per-call cap 0.5 USDC"
+    }
+  ],
+  "generatedAt": "2026-12-18T05:09:00.013Z"
+}

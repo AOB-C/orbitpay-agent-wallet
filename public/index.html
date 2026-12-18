@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitPay — Budget-Guarded Agent Wallet on Stellar</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; color: #14213d; }
+  h1 { font-size: 1.6rem; } .sub { color: #555; }
+  .card { border: 1px solid #d9dee7; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .bar { height: 14px; background: #e8ecf3; border-radius: 7px; overflow: hidden; }
+  .fill { height: 100%; background: #2a9d8f; }
+  code { font-size: .82em; word-break: break-all; }
+  .ok { color: #1a7f64; } .blocked { color: #b23a48; }
+  li { margin: .45rem 0; }
+</style>
+</head>
+<body>
+<h1>🛰️ OrbitPay Agent Wallet</h1>
+<p class="sub">AI agents pay for API calls on Stellar — but only inside a budget policy:
+per-asset daily/per-call caps (XLM + USDC), provider allowlist, and a task id on every payment memo.</p>
+
+<div class="card">
+  <h3>Demo run (Stellar testnet)</h3>
+  <p id="summary">Loading demo-result.json… run <code>npm run demo</code> first, then copy
+  <code>demo-result.json</code> into <code>public/</code>.</p>
+  <div class="bar"><div class="fill" id="fill" style="width:0%"></div></div>
+  <ul id="attempts"></ul>
+</div>
+
+<div class="card">
+  <h3>How it works</h3>
+  <ol>
+    <li>The agent calls <code>wallet.payForTask({ to, amount, asset: 'USDC', taskId, service })</code>.</li>
+    <li>The policy engine checks allowlist + caps <em>before</em> anything is signed.</li>
+    <li>Approved payments settle on Stellar in ~5s with memo <code>task:&lt;id&gt;</code> for audit.</li>
+    <li>Blocked payments never reach the network — the agent gets a typed error instead.</li>
+  </ol>
+</div>
+
+<script>
+fetch('demo-result.json').then(r => r.json()).then(d => {
+  const caps = d.policy.caps || { XLM: { dailyCap: d.policy.dailyCapXlm, perCallCap: d.policy.perCallCapXlm } };
+  const spent = d.spentToday || { XLM: d.spentTodayXlm };
+  document.getElementById('summary').innerHTML =
+    `Agent <code>${d.agent}</code><br>` +
+    Object.entries(caps).map(([a,c]) =>
+      `Spent ${spent[a] ?? 0} / ${c.dailyCap} ${a} today (per-call cap ${c.perCallCap} ${a})`).join('<br>');
+  document.getElementById('fill').style.width =
+    Math.min(100, d.spentTodayXlm / d.policy.dailyCapXlm * 100) + '%';
+  document.getElementById('attempts').innerHTML = d.attempts.map(a => a.ok
+    ? `<li class="ok">✅ ${a.label} — <a href="https://stellar.expert/explorer/testnet/tx/${a.txHash}">tx</a></li>`
+    : `<li class="blocked">⛔ ${a.label} — blocked: ${a.code}</li>`).join('');
+}).catch(() => {});
+</script>
+</body>
+</html>
