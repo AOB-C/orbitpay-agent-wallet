@@ -35,6 +35,10 @@ await attempt('authorize rogue (block)', () => onchain.authorize({ to: rogue.pub
 await attempt('authorize 0.9 XLM (block)', () => onchain.authorize({ to: provider.publicKey(), amount: 0.9, asset: 'XLM', taskId: 'cover-2' }));
 await attempt('authorize 0.4 XLM', () => onchain.authorize({ to: provider.publicKey(), amount: 0.4, asset: 'XLM', taskId: 'cover-1' }));
 await attempt('authorize 0.4 XLM over daily (block)', () => onchain.authorize({ to: provider.publicKey(), amount: 0.4, asset: 'XLM', taskId: 'research-3' }));
+// Reserve-release proof: authorize 0.1 then release it (simulating a failed
+// payment) — spent must return to 0.65, budget not consumed.
+await attempt('authorize 0.1 XLM (will release)', () => onchain.authorize({ to: provider.publicKey(), amount: 0.1, asset: 'XLM', taskId: 'release-1' }));
+await attempt('release 0.1 XLM (failed-payment rollback)', () => onchain.release({ amount: 0.1, asset: 'XLM', taskId: 'release-1' }));
 console.log('On-chain spent/remaining XLM:', await onchain.spent('XLM'), await onchain.remaining('XLM'));
 
 // Full path: JS pre-check + on-chain authorize + real payment (USDC cap untouched by XLM spend is proven in unit tests; here pay XLM remaining 0.35 budget with 0.25)

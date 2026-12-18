@@ -1,12 +1,12 @@
 {
   "network": "stellar-testnet",
-  "contractId": "CDU22T6RV35QSZ2CWRMHFG4MQOZZQFF3TGIAYU434SWFQGDWX5E7J5YJ",
-  "wasmHash": "c27831f177d8da24c379d11e4b11e2e6e9d2e1c4f5ab7bc45fa2ffd7fb063ff8",
-  "uploadTx": "c2a1559b99d546aafbfbdf093c36272932fe721c10a10db613cee05d57b84adc",
-  "createTx": "f6f94e3c1acd3c1fb048dc1a3a1add7c9b7f949bf6e26b0631535db5309c10b1",
-  "admin": "GCW64GC2O2GZ65K7JT52B42NDYDX4URDJ5AJ5IUFF53RZZLE4N5AQ6VV",
-  "agent": "GDNC3GHKCRUIOLACW7OK2B7NIKACVEYULVDEA7HFMEZTDMLFBFDOHKIG",
-  "provider": "GDGN6WV6FH5CSHIB3HAA3NETTVSOXMZDG7RSZ6FC6UGVWE3WY6XZEIFU",
+  "contractId": "CCLHO26OFSDRZ73AWR5JTRUBLIINP7KTLOSVHLYIC7HX53LYINZSG4GR",
+  "wasmHash": "56991df7c752b761fc1322f07fadc9eaeecb4068c9fefaad122b31bee71be00f",
+  "uploadTx": "dd14fe74201c183a6cdca001448b9f685bf058aae26bea99a09ff8ee7ffc4f16",
+  "createTx": "ae99d2969b509936ce46e2781842099a2cfad0a99e05c3a3a1ba76af1046424c",
+  "admin": "GC5KLTAOPEL3K2NZK3NZ43FLVC2AXVFSHHX3DDNNESJEBKEDQNCP2TZE",
+  "agent": "GCCG7T5NU2IBD3AX4RJXYNUDHPTXRECD7RUVLGU4R6LKTFCRRQIGZVFO",
+  "provider": "GASXEXG322BPJYSDJXS36WDNN37F3UWOS7DI3MWBWJWFXYTHESBF6WBS",
   "caps": {
     "XLM": {
       "daily": 1,
@@ -21,7 +21,7 @@
     {
       "label": "authorize 0.25 XLM",
       "ok": true,
-      "hash": "87c3f78e21eb22a268563749c5d5d904b70840015c62db700e8bb4732d91d9d1",
+      "hash": "0867e0dc519dd4dc0189ccfc66408aaadd36b60b1ac94a318cd1da23cc30f9c4",
       "remainingToday": 0.75
     },
     {
@@ -37,7 +37,7 @@
     {
       "label": "authorize 0.4 XLM",
       "ok": true,
-      "hash": "7a4ff7b9e2ae729b35bcc3ac2d23108f0a222231fbfc1ce62ebf01e7f10cb7e8",
+      "hash": "f1e097795134c29d8a1c81c3fe7c29549ef4725b48e77cd7b6d6bbadabd8cadd",
       "remainingToday": 0.35
     },
     {
@@ -46,14 +46,26 @@
       "code": "DAILY_CAP"
     },
     {
+      "label": "authorize 0.1 XLM (will release)",
+      "ok": true,
+      "hash": "554421f19810657cbab13e617d42528445a1ae6489045c8ce04c72cac902bfe2",
+      "remainingToday": 0.25
+    },
+    {
+      "label": "release 0.1 XLM (failed-payment rollback)",
+      "ok": true,
+      "hash": "581afb7d5076deecf708ba34d9e34bbb9052951b6c1378bd5e7f836df5d99f67",
+      "remainingToday": 0.35
+    },
+    {
       "label": "payForTask 0.25 XLM (on-chain authorized)",
       "ok": true,
-      "txHash": "939cebb17da04ee3ab6871e6e56c74dd6c9d1554498384d392fb6dd3aaf5ed82",
-      "onchainAuthorizeTx": "66b53e0bdb98e5e0d6afe0b992d62951812897861b8d59f3f39a7d17453f21b2",
-      "url": "https://stellar.expert/explorer/testnet/tx/939cebb17da04ee3ab6871e6e56c74dd6c9d1554498384d392fb6dd3aaf5ed82"
+      "txHash": "10575346e0476f416c7b31aced667900d26c75cd1acaa78350da4232a190ac4d",
+      "onchainAuthorizeTx": "e82f36b4376b72ae7a65f76dfb66daacd752ef12df991f3f9e388c30fe751563",
+      "url": "https://stellar.expert/explorer/testnet/tx/10575346e0476f416c7b31aced667900d26c75cd1acaa78350da4232a190ac4d"
     }
   ],
   "spentXlm": 0.9,
   "remainingXlm": 0.1,
-  "generatedAt": "2026-12-18T05:33:06.536Z"
+  "generatedAt": "2026-12-18T06:56:26.369Z"
 }

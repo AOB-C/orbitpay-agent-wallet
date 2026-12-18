@@ -52,9 +52,19 @@ export class AgentWallet {
       : null;
     const issuer = this.assets[asset]?.issuer ?? null;
     if (asset !== 'XLM' && !issuer) throw new Error(`no issuer configured for ${asset}`);
-    const { hash, ledger, memo } = await sendMicropayment({
-      fromKeypair: this.keypair, to, amount: amt, assetCode: asset, issuer, taskId,
-    });
+    let hash, ledger, memo;
+    try {
+      ({ hash, ledger, memo } = await sendMicropayment({
+        fromKeypair: this.keypair, to, amount: amt, assetCode: asset, issuer, taskId,
+      }));
+    } catch (e) {
+      // Payment failed after on-chain authorize: release the reservation so
+      // the failed payment does not consume today's budget (best effort).
+      if (onchain) {
+        try { await this.onchainPolicy.release({ amount: amt, asset, taskId }); } catch { /* keep original error */ }
+      }
+      throw e;
+    }
     const entry = recordPayment(this.policy, { to, amount: amt, asset, taskId, txHash: hash });
     return {
       ...entry, service, ledger, memo, onchainAuthorizeTx: onchain?.hash ?? null,

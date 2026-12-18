@@ -151,6 +151,40 @@ impl OrbitPolicy {
             .publish((symbol_short!("authorize"), asset, task), amount);
         Ok(cap.daily - spent - amount)
     }
+
+    /// Release a reservation whose payment failed after `authorize`, so a
+    /// failed payment does not consume the day's budget. Agent only; the
+    /// wallet calls this internally on its payment-failure path — it is not
+    /// part of the agent-facing API. Same-day only, never below zero.
+    /// Returns remaining daily budget (stroops) after the release.
+    pub fn release(
+        env: Env,
+        asset: Symbol,
+        amount: i128,
+        task: Symbol,
+    ) -> Result<i128, PolicyError> {
+        let agent: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Agent)
+            .ok_or(PolicyError::NotInitialized)?;
+        agent.require_auth();
+        if amount <= 0 {
+            return Err(PolicyError::BadAmount);
+        }
+        let cap = Self::get_cap(env.clone(), asset.clone())
+            .ok_or(PolicyError::AssetNotAllowed)?;
+        let spent = Self::spent(env.clone(), asset.clone());
+        let new_spent = if amount >= spent { 0 } else { spent - amount };
+        let key = DataKey::Spent(asset.clone(), Self::day(&env));
+        env.storage().persistent().set(&key, &new_spent);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
+        env.events()
+            .publish((symbol_short!("release"), asset, task), amount);
+        Ok(cap.daily - new_spent)
+    }
 }
 
 #[cfg(test)]
@@ -188,5 +222,11 @@ mod test {
         );
         assert_eq!(client.spent(&xlm), 9_000_000);
         assert_eq!(client.remaining(&xlm), 1_000_000);
+        // Failed payment releases its reservation: budget comes back.
+        assert_eq!(client.release(&xlm, &2_500_000, &symbol_short!("t5")), 3_500_000);
+        assert_eq!(client.spent(&xlm), 6_500_000);
+        // Over-release floors at zero spent, never negative.
+        client.release(&xlm, &99_000_000, &symbol_short!("t7"));
+        assert_eq!(client.spent(&xlm), 0);
     }
 }

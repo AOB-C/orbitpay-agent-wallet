@@ -24,6 +24,22 @@ Demo video (85s, captioned) is attached to the DoraHacks submission; it is
 not stored in this repo — regenerate it anytime with
 `python3 scripts/record-demo.py`.
 
+## Threat model
+
+- **In scope:** a prompt-injected or runaway agent. It can only call
+  `payForTask` / `fetchPaid`; caps + allowlist are enforced in JS and again
+  on-chain (`authorize`) before anything is signed, so the worst case is
+  spending the daily cap to allowlisted providers, fully auditable by task id.
+- **Out of scope:** a fully compromised host holding the agent key. It could
+  bypass the wallet entirely; `authorize` is not cryptographically bound to
+  the payment tx (see limitations), so we claim *bounded, auditable* loss
+  under agent misbehavior — not host-compromise resistance. Key custody
+  hardening is a mainnet prerequisite, not something this demo fakes.
+- **Design trade-off:** `authorize` reserves budget before payment; if the
+  payment then fails, the wallet calls `release` to roll the reservation
+  back (proven in `contract-result.json`), so failures don't eat the budget.
+  `release` is wallet-internal, not exposed in the agent-facing API.
+
 ## Quick start
 
 ```bash
@@ -94,16 +110,23 @@ the wallet falls back to the JS policy alone.
 
 ## On-chain policy contract (Soroban, testnet)
 
-- **Contract ID:** `CDU22T6RV35QSZ2CWRMHFG4MQOZZQFF3TGIAYU434SWFQGDWX5E7J5YJ`
-  ([stellar.expert](https://stellar.expert/explorer/testnet/contract/CDU22T6RV35QSZ2CWRMHFG4MQOZZQFF3TGIAYU434SWFQGDWX5E7J5YJ))
+- **Contract ID:** `CCLHO26OFSDRZ73AWR5JTRUBLIINP7KTLOSVHLYIC7HX53LYINZSG4GR`
+  ([stellar.expert](https://stellar.expert/explorer/testnet/contract/CCLHO26OFSDRZ73AWR5JTRUBLIINP7KTLOSVHLYIC7HX53LYINZSG4GR))
+- Wasm hash: `56991df7c752b761fc1322f07fadc9eaeecb4068c9fefaad122b31bee71be00f` — equals `sha256sum` of
+  `contracts/policy/target/wasm32v1-none/release/orbitpay_policy.wasm` built
+  from this repo, so the deployed contract is exactly this source.
+  Upload tx [`dd14fe74…`](https://stellar.expert/explorer/testnet/tx/dd14fe74201c183a6cdca001448b9f685bf058aae26bea99a09ff8ee7ffc4f16),
+  create tx [`ae99d296…`](https://stellar.expert/explorer/testnet/tx/ae99d2969b509936ce46e2781842099a2cfad0a99e05c3a3a1ba76af1046424c).
 - Source: `contracts/policy/src/lib.rs` (Rust, soroban-sdk) —
-  `set_cap` / `allow` / `deny` (admin), `authorize` (agent only),
+  `set_cap` / `allow` / `deny` (admin), `authorize` / `release` (agent only),
   `spent` / `remaining` / `is_allowed` / `get_cap` (reads).
 - Verified 2026-12-18 (`npm run deploy-contract`, `contract-result.json`):
   XLM cap 1.0/day, 0.4/call and USDC cap 1.0/day, 0.5/call set on-chain;
   authorize 0.25 ✅, rogue ⛔ `NOT_ALLOWLISTED`, 0.9 ⛔ `PER_CALL_CAP`,
-  authorize 0.4 ✅, next 0.4 ⛔ `DAILY_CAP`; then a real 0.25 XLM payment
-  through `payForTask` with on-chain authorization. Final on-chain
+  authorize 0.4 ✅, next 0.4 ⛔ `DAILY_CAP`; authorize 0.1 + `release` 0.1
+  ✅ (failed-payment rollback, spent back to 0.65); then a real 0.25 XLM
+  payment through `payForTask` with on-chain authorization
+  (tx [`10575346…`](https://stellar.expert/explorer/testnet/tx/10575346e0476f416c7b31aced667900d26c75cd1acaa78350da4232a190ac4d)). Final on-chain
   spent/remaining: 0.9 / 0.1 XLM.
 
 ## x402 paid-API demo
@@ -166,11 +189,12 @@ test-USDC issuer `GAFQN7SV46642JK3AT3BRSYHHMX6ODPCYX7NLE22MO5PDF55KSKAQAOK` (min
   trail makes the diversion auditable, but "survives host compromise" would
   overstate it — closing this needs the token transfer inside the contract
   (roadmap below).
-- `authorize` records spend before the payment is submitted (reserve
-  semantics): if the payment then fails, that day's budget stays consumed —
-  fail-closed by design, at the cost of a possible wasted reservation.
-  A production version would settle payment + authorization in one
-  Soroban invocation (token transfer inside the contract).
+- `authorize` reserves spend before the payment is submitted; if the
+  payment then fails, the wallet calls `release` to roll the reservation
+  back (best effort — if the release itself fails, that day's budget stays
+  consumed, fail-closed). A production version would settle payment +
+  authorization in one Soroban invocation (token transfer inside the
+  contract), removing the reserve/release pair entirely.
 - The JS policy alone (fallback mode, no contract configured) keeps spend
   in memory and resets on restart; the on-chain contract is the fix and is
   what the deploy demo uses.

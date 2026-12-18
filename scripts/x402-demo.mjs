@@ -4,6 +4,7 @@
 //  2. GET /pricey quotes 0.9 XLM -> policy blocks PER_CALL_CAP, nothing signed.
 //  3. Rogue API (payTo not allowlisted) -> policy blocks NOT_ALLOWLISTED.
 import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createPolicy } from '../src/policy.mjs';
 import { AgentWallet } from '../src/agentWallet.mjs';
 import { newKeypair, fundWithFriendbot, explorerTxUrl } from '../src/stellar.mjs';
@@ -19,7 +20,7 @@ const wallet = new AgentWallet({
 });
 const api = createPaidApi({
   payTo: provider.publicKey(),
-  replayStorePath: new URL('../.x402-redeemed.json', import.meta.url).pathname,
+  replayStorePath: fileURLToPath(new URL('../.x402-redeemed.json', import.meta.url)),
   routes: {
     // Real external data behind the paywall: live XLM/USD from CoinGecko's
     // free no-key API, fetched only after payment verifies.

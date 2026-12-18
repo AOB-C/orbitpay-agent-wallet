@@ -73,6 +73,13 @@ export class OnchainPolicy {
     const { hash, value } = await this.#invoke(this.agent, 'authorize', [addr(to), sym(asset), i128(amount), sym(task)]);
     return { hash, remainingToday: Number(value) / 1e7 };
   }
+
+  /** Release a reservation after a failed payment (wallet-internal). */
+  async release({ amount, asset = 'XLM', taskId }) {
+    const task = String(taskId).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 32) || 'task';
+    const { hash, value } = await this.#invoke(this.agent, 'release', [sym(asset), i128(amount), sym(task)]);
+    return { hash, remainingToday: Number(value) / 1e7 };
+  }
 }
 
 /** Upload wasm + create contract instance. Returns {contractId, wasmHash, uploadTx, createTx}. */
